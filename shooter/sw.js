@@ -1,5 +1,5 @@
 // Мережа спершу (щоб оновлення гри приходили одразу), кеш — коли немає інтернету.
-const CACHE = 'rubizh-v1';
+const CACHE = 'rubizh-v2';
 const FILES = ['./', './index.html', './game.js', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {

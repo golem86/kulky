@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Рубіж</title>
-<meta name="description" content="3D-шутер від першої особи: захисти базу в пустелі від бойових дронів.">
+<meta name="description" content="3D-шутер від першої особи: утримай базу в пустелі від дронів і бойових роботів.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Рубіж">
@@ -18,14 +18,14 @@
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: тихий, напружений, кінематографічний; інтерфейс не заважає картинці
-   IDEA: військова база в пустелі на заході сонця, бій з дронами
+   IDEA: військова база в пустелі на заході сонця, бій з дронами і роботами
    PICTURE: сама 3D-сцена на весь екран; меню лежить поверх живого обльоту бази
    COLOUR and TYPE: теплий захід сонця, білий HUD з м'якими тінями, акцент — сигнальний помаранчевий; Oswald для заголовків і цифр
-   LAYOUT: HUD по кутах у безпечних зонах, кнопки під великі пальці справа внизу, джойстик з'являється під лівим пальцем */
+   LAYOUT: HUD по кутах у безпечних зонах; кнопки під великі пальці, гравець сам розставляє їх у редакторі */
 :root{--acc:#ff6a2b;--ink:#fff;--glass:rgba(18,15,12,.42);--line:rgba(255,255,255,.55);--sat:env(safe-area-inset-top);--sab:env(safe-area-inset-bottom);--sal:env(safe-area-inset-left);--sar:env(safe-area-inset-right);color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0;background:#15120f;color:var(--ink);overflow:hidden;font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
-canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+canvas#cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 #touch{position:fixed;inset:0;touch-action:none}
 .num,h1,h2,.big{font-family:Oswald,"Arial Narrow",system-ui,sans-serif}
 button{font:inherit;color:inherit;touch-action:manipulation;cursor:pointer}
@@ -34,18 +34,27 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
 
 /* HUD */
 #hud{position:fixed;inset:0;pointer-events:none;text-shadow:0 1px 3px rgba(0,0,0,.6)}
-.tl{position:absolute;left:calc(var(--sal) + 16px);top:calc(var(--sat) + 12px);display:flex;align-items:center;gap:10px}
-#hp{display:flex;align-items:center;gap:10px}
-#hp svg{width:20px;height:20px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}
-.hpbar{width:clamp(110px,22vw,200px);height:8px;border-radius:4px;background:rgba(0,0,0,.35);box-shadow:inset 0 0 0 1px rgba(255,255,255,.25);overflow:hidden}
-#hpfill{display:block;height:100%;width:100%;background:#fff;transition:width .15s}
-#hp.low #hpfill{background:#ff3b2f}
-#hptxt{font-size:22px;font-weight:700;min-width:2.2em}
-.tc{position:absolute;left:50%;top:calc(var(--sat) + 12px);transform:translateX(-50%);font-size:15px;letter-spacing:.02em;white-space:nowrap;opacity:.92}
-.tc b{font-family:Oswald,sans-serif;font-size:20px;font-weight:700;margin:0 2px}
-#pauseBtn{pointer-events:auto;position:absolute;right:calc(var(--sar) + 14px);top:calc(var(--sat) + 8px);width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--glass);display:grid;place-items:center;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.tl{position:absolute;left:calc(var(--sal) + 16px);top:calc(var(--sat) + 10px);display:grid;gap:5px;justify-items:start}
+.bar{display:flex;align-items:center;gap:8px}
+.bar svg{width:16px;height:16px;flex:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}
+.track{width:clamp(100px,19vw,180px);height:7px;border-radius:4px;background:rgba(0,0,0,.35);box-shadow:inset 0 0 0 1px rgba(255,255,255,.22);overflow:hidden}
+.track i{display:block;height:100%;width:100%;transform-origin:left;transition:transform .15s}
+#hpfill{background:#fff}#hpb.low #hpfill{background:#ff3b2f}
+#arfill{background:#7cc4ff}
+.bar b{font-family:Oswald,sans-serif;font-size:17px;font-weight:700;min-width:2.2em;line-height:1}
+#stb{margin-left:24px}#stb .track{height:3px;width:clamp(70px,13vw,120px)}#stfill{background:#ffd36a;transition:none}
+#stb.tired #stfill{background:#ff7a50}
+#radar{width:104px;height:104px;margin-top:4px;opacity:.95}
+.tc{position:absolute;left:50%;top:calc(var(--sat) + 10px);transform:translateX(-50%);text-align:center;white-space:nowrap}
+.tc .line{font-size:15px;letter-spacing:.02em;opacity:.92}
+.tc b{font-family:Oswald,sans-serif;font-size:19px;font-weight:700;margin:0 2px}
+#bossbar{margin:6px auto 0;width:min(46vw,360px)}
+#bossbar span{display:block;font:700 14px/1.2 Oswald,sans-serif;letter-spacing:.08em;color:#ffb199}
+#bossbar .track{width:100%;height:8px}#bossfill{background:linear-gradient(90deg,#ff3b2f,#ff8a3a)}
+#pauseBtn{pointer-events:auto;position:absolute;right:calc(var(--sar) + 14px);top:calc(var(--sat) + 8px);width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--glass);display:grid;place-items:center}
 #pauseBtn svg{width:16px;height:16px}
-#xh{position:absolute;left:50%;top:50%;--s:10px}
+#fps{position:absolute;right:calc(var(--sar) + 66px);top:calc(var(--sat) + 18px);font:600 13px/1 Oswald,sans-serif;opacity:.8}
+#xh{position:absolute;left:50%;top:50%;--s:10px;transition:opacity .12s}
 #xh i{position:absolute;background:#fff;box-shadow:0 0 2px rgba(0,0,0,.8);border-radius:1px}
 #xh i:nth-child(1),#xh i:nth-child(2){width:2px;height:9px;left:-1px}
 #xh i:nth-child(3),#xh i:nth-child(4){height:2px;width:9px;top:-1px}
@@ -56,31 +65,77 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
 #hitm::before,#hitm::after{content:"";position:absolute;background:#fff;left:50%;top:50%;transform:translate(-50%,-50%)}
 #hitm::before{width:30px;height:2px;background:linear-gradient(90deg,#fff 0 35%,transparent 35% 65%,#fff 65%)}
 #hitm::after{height:30px;width:2px;background:linear-gradient(#fff 0 35%,transparent 35% 65%,#fff 65%)}
-#hitm.kill::before,#hitm.kill::after{filter:drop-shadow(0 0 3px #ff3b2f) sepia(1) saturate(8) hue-rotate(-30deg)}
+#hitm.head::before{background:linear-gradient(90deg,#ffd24a 0 35%,transparent 35% 65%,#ffd24a 65%)}
+#hitm.head::after{background:linear-gradient(#ffd24a 0 35%,transparent 35% 65%,#ffd24a 65%)}
+#hitm.kill::before{background:linear-gradient(90deg,#ff3b2f 0 35%,transparent 35% 65%,#ff3b2f 65%)}
+#hitm.kill::after{background:linear-gradient(#ff3b2f 0 35%,transparent 35% 65%,#ff3b2f 65%)}
 #dmgdir{position:absolute;left:50%;top:50%;width:min(42vh,260px);height:min(42vh,260px);transform:translate(-50%,-50%);opacity:0;border-radius:50%;background:conic-gradient(from -22deg,rgba(255,40,20,.85) 0 44deg,transparent 44deg);-webkit-mask:radial-gradient(closest-side,transparent 86%,#000 87% 100%,transparent 100%);mask:radial-gradient(closest-side,transparent 86%,#000 87% 100%,transparent 100%)}
 #vig{position:absolute;inset:0;opacity:0;background:radial-gradient(ellipse at center,transparent 45%,rgba(160,10,0,.55) 100%)}
-#banner{position:absolute;left:50%;top:26%;transform:translate(-50%,-8px);text-align:center;opacity:0;transition:opacity .35s,transform .35s;white-space:nowrap}
+#vig0{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 58%,rgba(10,6,4,.42) 100%)}
+#banner{position:absolute;left:50%;top:24%;transform:translate(-50%,-8px);text-align:center;opacity:0;transition:opacity .35s,transform .35s;white-space:nowrap}
 #banner.on{opacity:1;transform:translate(-50%,0)}
 #bannerT{font-family:Oswald,sans-serif;font-weight:700;font-size:clamp(30px,6vw,46px);line-height:1.05;letter-spacing:.02em}
-#bannerS{font-size:15px;opacity:.9}
-.br{position:absolute;right:calc(var(--sar) + 18px);bottom:calc(var(--sab) + 18px);display:grid;grid-template-columns:auto auto;grid-template-rows:auto auto;gap:10px 14px;align-items:end;justify-items:end}
-#ammo{grid-column:1;grid-row:2;align-self:center;text-align:right;line-height:1}
-#ammoN{font-family:Oswald,sans-serif;font-weight:700;font-size:38px}
-#ammo small{display:block;font-size:13px;opacity:.85;margin-top:4px}
-#ammo.low #ammoN{color:#ff6a4f}
-#ammo.rl #ammoN{opacity:.35}
-#ammo .rlt{display:none}#ammo.rl .rlt{display:block}#ammo.rl .mag{display:none}
-#fireBtn{pointer-events:auto;grid-column:2;grid-row:2;width:96px;height:96px;border-radius:50%;border:2px solid rgba(255,255,255,.75);background:rgba(255,106,43,.28);display:grid;place-items:center;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);touch-action:none}
-#fireBtn.on{background:rgba(255,106,43,.6);transform:scale(.95)}
-#fireBtn svg{width:40px;height:40px}
-#reloadBtn{pointer-events:auto;grid-column:2;grid-row:1;width:56px;height:56px;border-radius:50%;border:1px solid var(--line);background:var(--glass);display:grid;place-items:center;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
-#reloadBtn svg{width:24px;height:24px}
-#joy{position:fixed;left:0;top:0;width:120px;height:120px;border-radius:50%;border:2px solid rgba(255,255,255,.45);background:rgba(18,15,12,.25);opacity:0;transition:opacity .15s;pointer-events:none}
-#joy.on{opacity:1}
-#knob{position:absolute;left:34px;top:34px;width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.8);box-shadow:0 2px 8px rgba(0,0,0,.35)}
-.hint{position:absolute;left:calc(var(--sal) + 18px);bottom:calc(var(--sab) + 18px);font-size:13px;opacity:.75;max-width:40vw}
-body:not(.touch) .br #fireBtn,body:not(.touch) .br #reloadBtn{display:none}
-body.touch .keys{display:none}
+#bannerS{font-size:15px;opacity:.92}
+#toast{position:absolute;left:50%;top:62%;transform:translateX(-50%);font:600 16px/1 Oswald,sans-serif;letter-spacing:.04em;opacity:0;transition:opacity .25s;white-space:nowrap}
+#toast.on{opacity:1}
+#scope{position:absolute;inset:0;background:radial-gradient(circle at center,transparent 0 calc(min(46vh,46vw) - 2px),#050403 min(46vh,46vw));opacity:0}
+#scope.on{opacity:1}
+#scope::before,#scope::after{content:"";position:absolute;left:50%;top:50%;background:rgba(0,0,0,.85);transform:translate(-50%,-50%)}
+#scope::before{width:min(92vh,92vw);height:1.5px}
+#scope::after{height:min(92vh,92vw);width:1.5px}
+#scope i{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:#ff3b2f;box-shadow:0 0 6px #ff3b2f}
+.br{position:absolute;right:calc(var(--sar) + 22px);bottom:calc(var(--sab) + 20px);text-align:right;line-height:1}
+#ammoN{font-family:Oswald,sans-serif;font-weight:700;font-size:40px}
+#ammoR{font-family:Oswald,sans-serif;font-size:20px;opacity:.8}
+.br small{display:block;font-size:13px;opacity:.85;margin-top:5px}
+.br .cnts{margin-top:8px;font:600 15px/1 Oswald,sans-serif;opacity:.9}
+.low #ammoN{color:#ff6a4f}
+.rl #ammoN{opacity:.35}
+.hint{transition:opacity 1s;position:absolute;left:calc(var(--sal) + 18px);bottom:calc(var(--sab) + 18px);font-size:13px;opacity:.75;max-width:46vw}
+body.touch .keys,body.touch .br{display:none}
+
+/* сенсорне керування */
+#ctl{position:fixed;left:var(--sal);right:var(--sar);top:var(--sat);bottom:var(--sab);pointer-events:none}
+.cb{position:absolute;left:0;top:0;transform:translate(-50%,-50%);border-radius:50%;border:1.5px solid rgba(255,255,255,.7);background:rgba(18,15,12,.38);display:grid;place-items:center;pointer-events:auto;touch-action:none;padding:0}
+.cb svg{width:46%;height:46%;pointer-events:none}
+.cb.on{background:rgba(255,106,43,.55);border-color:#fff}
+.cb.fire{background:rgba(255,106,43,.28)}
+.cb.fire.on{background:rgba(255,106,43,.62)}
+.cb .cnt{position:absolute;right:-2px;bottom:-2px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#fff;color:#15120f;font:700 12px/20px Oswald,sans-serif;text-shadow:none;pointer-events:none}
+.cb.empty{opacity:.35!important}
+#joy{position:absolute;left:0;top:0;transform:translate(-50%,-50%);border-radius:50%;border:2px solid rgba(255,255,255,.5);background:rgba(18,15,12,.22);pointer-events:none}
+#joy.sprint{border-color:#ffd36a;box-shadow:0 0 0 3px rgba(255,211,106,.35)}
+#knob{position:absolute;left:50%;top:50%;width:42%;height:42%;margin:-21% 0 0 -21%;border-radius:50%;background:rgba(255,255,255,.82);box-shadow:0 2px 8px rgba(0,0,0,.35)}
+#wbar{position:absolute;left:0;top:0;transform:translate(-50%,-50%);display:flex;gap:6px;pointer-events:auto}
+#wbar button{min-width:76px;height:44px;padding:0 10px;border-radius:10px;border:1px solid rgba(255,255,255,.35);background:rgba(18,15,12,.42);display:grid;align-content:center;justify-items:center;line-height:1.05;touch-action:none}
+#wbar button span{font-size:11px;opacity:.85}
+#wbar button b{font:700 16px/1.1 Oswald,sans-serif}
+#wbar button.cur{border-color:#fff;background:rgba(255,106,43,.45)}
+body:not(.touch) #ctl .cb,body:not(.touch) #joy{display:none}
+body:not(.touch) #wbar{display:none}
+
+/* редактор кнопок */
+body.editing #ctl{display:block!important;z-index:5;pointer-events:auto}
+body.editing #ctl .cb,body.editing #joy,body.editing #wbar{pointer-events:auto;outline:2px dashed rgba(255,255,255,.65);outline-offset:4px;cursor:grab}
+body.editing #ctl .cb{display:grid}
+body.editing #joy{display:block}
+body.editing .sel{outline:2px solid var(--acc)!important;outline-offset:5px}
+body.editing #wbar button{pointer-events:none}
+body.editing .hid{opacity:.22!important}
+#ctl .hid{display:none}
+body.editing #ctl .hid{display:grid}
+body.editing #joy.hid{display:block}
+#editor{position:fixed;left:50%;top:calc(var(--sat) + 8px);transform:translateX(-50%);z-index:10;width:min(620px,calc(100vw - 24px));background:rgba(18,15,12,.9);border:1px solid rgba(255,255,255,.25);border-radius:16px;padding:10px 14px;display:grid;gap:8px}
+#editor.bottom{top:auto;bottom:calc(var(--sab) + 8px)}
+#editor .r1{display:flex;align-items:center;gap:10px;justify-content:space-between}
+#editor .r2{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+#edName{font:700 18px/1.1 Oswald,sans-serif;letter-spacing:.03em}
+#editor label{display:flex;align-items:center;gap:8px;font-size:14px}
+#editor input[type=range]{width:120px}
+#editor .eb{min-height:38px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:transparent;font-size:14px}
+#editor .eb.main{background:var(--acc);border-color:var(--acc);font-weight:700}
+#editor .eb:disabled{opacity:.4}
+#editor .tip{font-size:13px;opacity:.8;margin:0}
 
 /* екрани */
 .ov{position:fixed;inset:0;display:flex;align-items:center;padding:calc(var(--sat) + 20px) calc(var(--sar) + 20px) calc(var(--sab) + 20px) calc(var(--sal) + 20px);overflow-y:auto}
@@ -89,32 +144,43 @@ body.touch .keys{display:none}
 .prog{width:min(320px,70vw);height:4px;background:rgba(255,255,255,.15);border-radius:2px;overflow:hidden;margin:0 auto 12px}
 #loadbar{display:block;height:100%;background:var(--acc);transform-origin:left;transform:scaleX(0);transition:transform .2s}
 #loadtxt{font-size:14px;opacity:.8;margin:0}
-#menu,#pause,#over{background:linear-gradient(90deg,rgba(14,11,9,.82) 0%,rgba(14,11,9,.5) 45%,rgba(14,11,9,0) 75%)}
-.panel{width:min(400px,100%)}
+#menu,#pause,#over{background:linear-gradient(90deg,rgba(14,11,9,.84) 0%,rgba(14,11,9,.55) 45%,rgba(14,11,9,0) 75%)}
+.panel{width:min(420px,100%)}
 h1{font-size:clamp(52px,9vw,84px);line-height:.95;margin:0 0 10px;font-weight:700;letter-spacing:.04em;text-shadow:0 4px 24px rgba(0,0,0,.5)}
-h2{font-size:clamp(34px,6vw,48px);line-height:1;margin:0 0 12px;font-weight:700}
-.lead{margin:0 0 20px;font-size:17px;opacity:.92;max-width:34ch;text-wrap:pretty}
+h2{font-size:clamp(32px,6vw,46px);line-height:1;margin:0 0 12px;font-weight:700}
+.lead{margin:0 0 18px;font-size:17px;opacity:.92;max-width:36ch;text-wrap:pretty}
 .btn{display:block;width:100%;min-height:56px;border:0;border-radius:14px;background:var(--acc);color:#fff;font:700 21px/1 Oswald,system-ui,sans-serif;letter-spacing:.04em;box-shadow:0 8px 24px rgba(255,106,43,.35)}
 .btn:active{transform:translateY(2px)}
 .btn2{display:block;width:100%;min-height:48px;margin-top:10px;border:1px solid var(--line);border-radius:14px;background:var(--glass);font-size:16px}
-.row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px;font-size:15px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;font-size:15px}
 .seg{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .seg button{border:0;background:transparent;min-height:40px;padding:0 12px;font-size:14px}
 .seg button[aria-pressed=true]{background:#fff;color:#15120f;font-weight:600}
 input[type=range]{width:150px;accent-color:var(--acc);height:28px}
-.lnk{border:0;background:none;min-height:44px;padding:0;font-size:15px;opacity:.85;text-decoration:underline;text-underline-offset:3px}
-.how{margin:18px 0 0;padding:0;list-style:none;font-size:14px;opacity:.85;display:grid;gap:4px}
-.rec{margin:12px 0 0;font-family:Oswald,sans-serif;font-size:18px;letter-spacing:.02em}
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:4px 0 18px}
+.lnk{border:0;background:none;min-height:44px;padding:0;font-size:15px;opacity:.88;text-decoration:underline;text-underline-offset:3px}
+.how{margin:16px 0 0;padding:0;list-style:none;font-size:14px;opacity:.85;display:grid;gap:4px}
+.rec{margin:0;font-family:Oswald,sans-serif;font-size:18px;letter-spacing:.02em}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:4px 0 16px}
 .stats div{background:var(--glass);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:10px 12px}
 .stats b{display:block;font-family:Oswald,sans-serif;font-size:30px;line-height:1.1}
 .stats span{font-size:13px;opacity:.85}
-#oBest{font-family:Oswald,sans-serif;font-size:20px;margin:0 0 16px}
+#oBest{font-family:Oswald,sans-serif;font-size:20px;margin:0 0 14px}
 #oBest.new{color:var(--acc)}
-#rotate{position:fixed;left:50%;top:calc(var(--sat) + 60px);transform:translateX(-50%);background:var(--glass);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:8px 16px;font-size:14px;white-space:nowrap;display:none;pointer-events:none;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+#perk{position:fixed;inset:0;display:grid;place-items:center;align-content:center;gap:12px;padding:calc(var(--sat) + 16px) calc(var(--sar) + 16px) calc(var(--sab) + 16px) calc(var(--sal) + 16px);background:rgba(10,8,6,.62);text-align:center}
+#perk h2{margin:0}
+#perk p{margin:0;opacity:.85;font-size:15px}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,200px));gap:12px;justify-content:center}
+.card{display:grid;gap:6px;justify-items:center;align-content:start;padding:16px 12px;border-radius:16px;border:1px solid rgba(255,255,255,.3);background:rgba(24,20,16,.88);text-align:center;min-height:150px}
+.card:active,.card:hover{border-color:var(--acc);background:rgba(60,32,18,.92)}
+.card i{font-style:normal;font-size:30px;line-height:1;color:var(--acc)}
+.card b{font:700 18px/1.15 Oswald,sans-serif;letter-spacing:.02em}
+.card span{font-size:13px;opacity:.88;line-height:1.35}
+#rotate{position:fixed;left:50%;top:calc(var(--sat) + 60px);transform:translateX(-50%);background:var(--glass);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:8px 16px;font-size:14px;white-space:nowrap;display:none;pointer-events:none}
 body.portrait.touch #rotate{display:block}
-@media (max-height:500px){h1{font-size:52px}.lead{margin-bottom:12px;font-size:15px}.how{display:none}.row{margin-top:10px}.btn{min-height:50px}}
-@media (prefers-reduced-motion:reduce){#banner{transition:none}}
+body:not(.touch) .touchonly{display:none}
+@media (max-height:500px){h1{font-size:50px}.lead{margin-bottom:10px;font-size:15px}.how{display:none}.row{margin-top:8px}.btn{min-height:50px}.btn2{min-height:44px;margin-top:8px}.card{min-height:0;padding:12px 10px}.card span{font-size:12px}#perk h2{font-size:30px}}
+@media (max-width:560px){.cards{grid-template-columns:1fr;max-width:320px}.card{min-height:0}}
+@media (prefers-reduced-motion:reduce){#banner,#toast{transition:none}}
 </style>
 </head>
 <body>
@@ -122,28 +188,52 @@ body.portrait.touch #rotate{display:block}
 <div id="touch"></div>
 
 <div id="hud" hidden>
+  <div id="vig0"></div>
+  <div id="scope"><i></i></div>
   <div class="tl">
-    <div id="hp">
-      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 2h4v6h6v4h-6v6H8v-6H2V8h6z" fill="#fff"/></svg>
-      <div class="hpbar"><i id="hpfill"></i></div>
-      <span id="hptxt" class="num">100</span>
-    </div>
+    <div class="bar" id="hpb"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 2h4v6h6v4h-6v6H8v-6H2V8h6z" fill="#fff"/></svg><div class="track"><i id="hpfill"></i></div><b id="hptxt">100</b></div>
+    <div class="bar" id="arb"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1l7 3v5c0 5-3 8-7 10C6 17 3 14 3 9V4z" fill="#7cc4ff"/></svg><div class="track"><i id="arfill"></i></div><b id="artxt">0</b></div>
+    <div class="bar" id="stb"><div class="track"><i id="stfill"></i></div></div>
+    <canvas id="radar" width="208" height="208" aria-hidden="true"></canvas>
   </div>
-  <div class="tc"><span id="wave">Хвиля 1</span> · збито <b id="kills">0</b></div>
+  <div class="tc">
+    <div class="line"><span id="wave">Хвиля 1</span> · збито <b id="kills">0</b> · очки <b id="score">0</b></div>
+    <div id="bossbar" hidden><span id="bossName">ГОЛІАФ</span><div class="track"><i id="bossfill"></i></div></div>
+  </div>
+  <span id="fps" hidden></span>
   <button id="pauseBtn" aria-label="Пауза"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h3.5v12H3zM9.5 2H13v12H9.5z" fill="#fff"/></svg></button>
   <div id="xh"><i></i><i></i><i></i><i></i><i></i></div>
   <div id="hitm"></div>
   <div id="dmgdir"></div>
   <div id="vig"></div>
   <div id="banner"><div id="bannerT"></div><div id="bannerS"></div></div>
-  <div class="hint keys">WASD — рух, миша — камера, клік — постріл, R — перезарядка, Esc — пауза</div>
-  <div class="br">
-    <div id="ammo"><span id="ammoN">30</span><small class="mag">набоїв</small><small class="rlt">перезарядка…</small></div>
-    <button id="reloadBtn" aria-label="Перезарядити"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><path d="M20 3v5h-5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-    <button id="fireBtn" aria-label="Стріляти"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="11" fill="none" stroke="#fff" stroke-width="2.5"/><path d="M20 3v9M20 28v9M3 20h9M28 20h9" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/><circle cx="20" cy="20" r="2.5" fill="#fff"/></svg></button>
-  </div>
+  <div id="toast"></div>
+  <div class="hint keys">WASD — рух · Shift — біг · Пробіл — стрибок · C — присісти · ПКМ — приціл · R — перезарядка · G — граната · H — аптечка · 1/2/3 — зброя · Esc — пауза</div>
+  <div class="br" id="ammoBox"><span id="ammoN">30</span> <span id="ammoR">/ 120</span><small id="wName">Автомат</small><div class="cnts">Гранати <span id="nadeD">2</span> · Аптечки <span id="medD">1</span></div></div>
 </div>
-<div id="joy"><div id="knob"></div></div>
+
+<div id="ctl" hidden>
+  <div id="joy" data-k="joy"><div id="knob"></div></div>
+  <button class="cb" data-k="fire2" aria-label="Стріляти (ліва кнопка)"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="11" fill="none" stroke="#fff" stroke-width="3"/><path d="M20 3v9M20 28v9M3 20h9M28 20h9" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg></button>
+  <button class="cb fire" data-k="fire" aria-label="Стріляти"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="11" fill="none" stroke="#fff" stroke-width="2.5"/><path d="M20 3v9M20 28v9M3 20h9M28 20h9" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/><circle cx="20" cy="20" r="2.5" fill="#fff"/></svg></button>
+  <button class="cb" data-k="aim" aria-label="Прицілитися"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="#fff" stroke-width="2"/><circle cx="12" cy="12" r="3.2" fill="none" stroke="#fff" stroke-width="2"/><path d="M12 1v5M12 18v5M1 12h5M18 12h5" stroke="#fff" stroke-width="2"/></svg></button>
+  <button class="cb" data-k="jump" aria-label="Стрибнути"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 14l7-7 7 7M5 20l7-7 7 7" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <button class="cb" data-k="crouch" aria-label="Присісти"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6l7 7 7-7" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 19h16" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+  <button class="cb" data-k="reload" aria-label="Перезарядити"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><path d="M20 3v5h-5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <button class="cb" data-k="nade" aria-label="Кинути гранату"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="14.5" r="6.5" fill="none" stroke="#fff" stroke-width="2.2"/><path d="M8.5 8.5V6h5v2.5M13.5 6.5l5-3" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><b class="cnt" id="nadeC">2</b></button>
+  <button class="cb" data-k="heal" aria-label="Використати аптечку"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="2.5" fill="none" stroke="#fff" stroke-width="2.2"/><path d="M9 6V4h6v2M12 9.5v7M8.5 13h7" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg><b class="cnt" id="medC">1</b></button>
+  <div id="wbar" data-k="wbar"></div>
+</div>
+
+<div id="editor" hidden>
+  <div class="r1"><span id="edName">Вибери кнопку</span><span><button class="eb" id="edMove" aria-label="Перенести панель">⇅</button> <button class="eb" id="edReset">Скинути</button> <button class="eb main" id="edDone">Готово</button></span></div>
+  <div class="r2">
+    <label>Розмір <input type="range" id="edSize" min="0.5" max="1.8" step="0.05"></label>
+    <label>Прозорість <input type="range" id="edOp" min="0.15" max="1" step="0.05"></label>
+    <button class="eb" id="edHide">Сховати</button>
+  </div>
+  <p class="tip">Перетягни кнопку пальцем. Торкнися кнопки, щоб змінити її розмір і прозорість.</p>
+</div>
 
 <div id="loading" class="ov">
   <div>
@@ -156,17 +246,18 @@ body.portrait.touch #rotate{display:block}
 <div id="menu" class="ov" hidden>
   <div class="panel">
     <h1>РУБІЖ</h1>
-    <p class="lead">Захисти базу в пустелі від бойових дронів. Хвилі стають дедалі сильнішими. Червоні бочки вибухають.</p>
+    <p class="lead">Утримай базу в пустелі. Дрони, камікадзе й бойові роботи, кожна п'ята хвиля — бос. Після хвилі обирай посилення.</p>
     <button class="btn" id="play">Грати</button>
+    <button class="btn2 touchonly" id="editBtn">Налаштувати кнопки</button>
     <div class="row"><span>Графіка</span>
-      <div class="seg" role="group" aria-label="Якість графіки"><button data-q="high">Висока</button><button data-q="medium">Середня</button><button data-q="low">Низька</button></div>
+      <div class="seg" role="group" aria-label="Якість графіки"><button data-q="high">Висока</button><button data-q="medium">Середня</button><button data-q="low">Швидка</button></div>
     </div>
     <div class="row"><label for="sens">Чутливість камери</label><span><input type="range" id="sens" min="0.4" max="2.5" step="0.1"> <span id="sensV" class="num"></span></span></div>
-    <div class="row"><button class="lnk" id="snd">Звук: увімкнено</button><span id="mBest" class="rec"></span></div>
+    <div class="row"><button class="lnk" id="snd">Звук: увімкнено</button><button class="lnk" id="fpsBtn">FPS: сховано</button><span id="mBest" class="rec"></span></div>
     <ul class="how">
-      <li>Ліва половина екрана — рух (джойстик з'являється під пальцем).</li>
-      <li>Права половина — поворот камери.</li>
-      <li>Кнопка з прицілом — стрільба; тримай і води пальцем, щоб цілитись.</li>
+      <li>Ліва частина екрана — джойстик руху; потягни до краю вперед — біг.</li>
+      <li>Права частина — поворот камери. Тримай «Вогонь» і води пальцем, щоб цілитись.</li>
+      <li>Кнопки можна переставити, збільшити й зробити прозорішими.</li>
     </ul>
   </div>
 </div>
@@ -175,16 +266,23 @@ body.portrait.touch #rotate{display:block}
   <div class="panel">
     <h2>Пауза</h2>
     <button class="btn" id="resume">Продовжити</button>
+    <button class="btn2 touchonly" id="editBtn2">Налаштувати кнопки</button>
     <button class="btn2" id="quit">Вийти в меню</button>
   </div>
 </div>
 
+<div id="perk" hidden>
+  <h2>Хвилю відбито</h2>
+  <p>Обери посилення</p>
+  <div class="cards" id="cards"></div>
+</div>
+
 <div id="over" class="ov" hidden>
   <div class="panel">
-    <h2>Тебе збили</h2>
+    <h2>Тебе вбили</h2>
     <div class="stats">
       <div><b id="oScore" class="num">0</b><span>очок</span></div>
-      <div><b id="oKills" class="num">0</b><span>дронів</span></div>
+      <div><b id="oKills" class="num">0</b><span>знищено</span></div>
       <div><b id="oWave" class="num">1</b><span>хвиля</span></div>
     </div>
     <p id="oBest">Рекорд: 0</p>
